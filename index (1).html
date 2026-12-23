@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Servicera</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6fcfc;color:#0d3b44;font:16px/1.5 Poppins,system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid #d5e8ea;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 5%}
+.logo{font-weight:700;font-size:23px;color:#0b8a94}.logo span,.o{color:#f58634}nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}nav a{color:inherit;text-decoration:none;cursor:pointer}
+main{max-width:900px;margin:auto;padding:30px 15px}h1{color:#0b8a94;font-size:clamp(28px,5vw,40px)}h2{color:#0b8a94}
+.card{background:#fff;border:1px solid #d5e8ea;border-radius:14px;padding:14px 16px;margin:12px 0;overflow-x:auto}
+button{font:700 14px Poppins,sans-serif;border:1px solid #f58634;background:#f58634;color:#fff;border-radius:30px;padding:9px 18px;margin:3px;cursor:pointer}
+button.l{background:#fff;color:#0b8a94;border-color:#0b8a94}button.r{background:#c0392b;border-color:#c0392b}
+.chip{display:inline-block;border:1px solid #0b8a94;color:#0b8a94;border-radius:20px;padding:1px 11px;margin:3px;font-size:12px}
+input,select{font:inherit;padding:9px;border:1px solid #d5e8ea;border-radius:10px;background:#f6fcfc;margin:4px 0;width:100%}
+.two{display:flex;flex-wrap:wrap;gap:8px}.two>*{flex:1 1 220px}td,th{padding:8px;text-align:left;border-bottom:1px solid #d5e8ea;font-size:13px}
+header{position:sticky;top:0;z-index:2}button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.chip{cursor:pointer}.chip:hover{background:#0b8a94;color:#fff}.hero{background:#0b8a94;color:#fff;border-radius:22px;padding:8px 24px 22px;border-bottom:7px solid #f58634}.hero h1{color:#fff}.hero .l{border-color:#fff}
+</style></head><body>
+<header><div class="logo">Service<span>ra</span></div><nav id="n"></nav></header><main id="m"></main>
+<script>
+let role='',req=[],job='Plomberie';
+function pick(x){job=x;go(role=='client'?'client':'login')}
+const C=h=>`<div class="card">${h}</div>`,ch=a=>a.map(x=>`<span class="chip">${x}</span>`).join('');
+let users=[['Sami B.','Plomberie'],['Ines K.','Ménage'],['Walid M.','Électricité'],['Rania T.','Coiffure à domicile'],['Sana M.','Client']];
+const cats={Maison:['Ménage','Jardinage','Plomberie','Électricité','Peinture','Bricolage','Climatisation'],Famille:['Nounou','Garde d’enfants','Cours particuliers','Aide aux personnes âgées'],'Événements':['Traiteur','Décoration','DJ','Photographe'],'Beauté et autres':['Coiffure à domicile','Massage','Déménagement','Lavage auto']};
+const pages={
+home:()=>`<div class="hero"><h1>Des services plus simples pour tous</h1><p>Servicera met en relation les personnes qui ont besoin d’un service avec des prestataires tunisiens vérifiés, près de chez elles.</p><div class="two"><button onclick="go('login')">Je cherche un service</button><button class="l" onclick="go('login')">Je propose mes services</button></div></div>`+Object.entries(cats).map(([k,v])=>C(`<b>${{Maison:'🏠','Famille':'👨‍👩‍👧','Événements':'🎉'}[k]||'✨'} ${k}</b><br>${v.map(x=>`<span class="chip" onclick="pick('${x}')">${x}</span>`).join('')}`)).join(''),
+how:()=>'<h2>Comment ça marche</h2>'+['Choisir un service','Comparer les prestataires : avis et étoiles','Contacter directement sur le site','Négocier le prix et le temps','Noter après le service'].map((t,i)=>C(`<b class="o">${i+1}</b> ${t}`)).join(''),
+eco:()=>'<h2>Modèle économique</h2>'+C('Inscription gratuite pour tous.')+C('10 % ajoutés au prix payé par le client. Pour 100 TND : le client paie 110 TND, le prestataire reçoit 100 TND.'),
+trust:()=>'<h2>Confiance et sécurité</h2>'+['Comptes vérifiés et sécurisés','Entretien obligatoire pour chaque prestataire','Diplômes contrôlés','Avis sur les clients visibles par les prestataires','Non-respect des règles : compte supprimé'].map(C).join(''),
+login:()=>'<h2>Connexion (démonstration)</h2>'+C(`<button onclick="log('client')">Entrer comme client</button><button onclick="log('pro')">Entrer comme prestataire</button><button class="l" onclick="log('admin')">Entrer comme administrateur</button>`),
+client:()=>{const f=users.find(u=>u[1]==job);return '<h2>Espace client – Sana M.</h2>'+C(`<b>Trouver un prestataire</b><select onchange="job=this.value;go('client')">${Object.values(cats).flat().map(x=>`<option ${x==job?'selected':''}>${x}</option>`).join('')}</select>`)+(f?C(`<b>${f[0]}</b> <span class="o">★★★★★</span><br>${ch(['Identité vérifiée','Entretien validé'])}<div class="two"><input id="p" type="number" placeholder="Prix proposé (TND)"><input id="d" placeholder="Date / heure"></div><input id="t" placeholder="Message"><button onclick="send()">Contacter et négocier</button>`):C('Aucun prestataire pour ce service dans la démonstration.'))+'<h2>Mes demandes</h2>'+list()},
+pro:()=>'<h2>Espace prestataire – Sami B.</h2>'+C('<b>Plomberie</b>, Sfax<br>'+ch(['Identité vérifiée','Entretien validé','Diplôme : validé']))+C('<b>Avis sur le client Sana M.</b><br><span class="o">★★★★★</span> Cliente respectueuse.')+'<h2>Demandes reçues</h2>'+list('Plomberie'),
+admin:()=>`<h2>Espace administrateur</h2>`+C(`Commission (10 %) : <b class="o">${(req.reduce((s,r)=>s+(r.s=='Acceptée'?r.p:0),0)*.1).toFixed(2)} TND</b>`)+C('<table><tr><th>Utilisateur<th>Rôle<th>Actions</tr>'+users.map((u,i)=>`<tr><td>${u[0]}<td>${u[1]}<td><button class="l" onclick="this.textContent='✔ Vérifié'">Vérifier</button><button class="r" onclick="users.splice(${i},1);go('admin')">Supprimer</button></tr>`).join('')+'</table>')};
+const esc=s=>s.replace(/</g,'&lt;');
+const list=j=>req.some(r=>!j||r.j==j)?req.map((r,i)=>j&&r.j!=j?'':C(`${r.j} : <b>${r.p} TND</b> <span class="chip">${r.s}</span>, ${esc(r.d)}<br>${esc(r.t)}<br>Le client paiera ${(r.p*1.1).toFixed(2)} TND${role=='pro'&&r.s=='En attente'?`<br><button onclick="req[${i}].s='Acceptée';go('pro')">Accepter</button><button class="r" onclick="req[${i}].s='Refusée';go('pro')">Refuser</button>`:''}`)).join(''):C('Aucune demande.');
+function send(){const v=+document.getElementById('p').value;if(v>0){req.push({j:job,s:'En attente',p:v,d:document.getElementById('d').value,t:document.getElementById('t').value});go('client')}}
+function log(r){role=r;go(r)}
+function go(p){const a=(x,t)=>`<a onclick="go('${x}')">${t}</a>`;
+document.getElementById('n').innerHTML=a('home','Accueil')+a('how','Comment ça marche')+a('eco','Modèle économique')+a('trust','Confiance')+(role?a(role,'<b class="o">Mon espace</b>')+`<a onclick="role='';go('home')">Déconnexion</a>`:`<button onclick="go('login')">Connexion</button>`);
+document.getElementById('m').innerHTML=pages[p]();scrollTo(0,0)}
+go('home')
+</script></body></html>
